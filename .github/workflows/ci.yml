@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/checks.yml
+
+  packages:
+    name: Test download on ${{ matrix.runner }}
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, windows-2025]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Verify application and documentation
+        run: |
+          npm run verify
+          npm run docs:check
+      - name: Build and test unconfigured download
+        env:
+          TENDO_TEST_INSTALLER: 'true'
+        run: npm run release:build
+      - name: Check Windows reinstall and removal on the same runner
+        if: runner.os == 'Windows'
+        run: npm run smoke:release:windows
+      - name: Upload AI smoke screenshots
+        if: always() && github.event.repository.private
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tendo-ai-smoke-${{ runner.os }}
+          path: .artifacts/tendo-ai-smoke/*
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Upload preview and checksum
+        if: github.event.repository.private
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tendo-preview-${{ runner.os }}
+          compression-level: 0
+          path: |
+            out/release/Tendo-*-arm64.dmg
+            out/release/Tendo-*-arm64.dmg.sha256
+            out/release/Tendo-*-Setup.exe
+            out/release/Tendo-*-Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  verify-downloads:
+    name: Verify preview downloads
+    needs: packages
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: tendo-preview-*
+          path: previews
+          digest-mismatch: error
+      - name: Check both versioned assets against their original checksums
+        run: |
+          version=$(jq -r .version package.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          verify_file() {
+            local folder="$1" file="$2"
+            (
+              cd "previews/$folder"
+              test -s "$file"
+              sha256sum "$file" | cmp - "$file.sha256"
+              sha256sum "$file" | tee -a "$GITHUB_STEP_SUMMARY"
+            )
+          }
+          verify_file tendo-preview-macOS "Tendo-$version-arm64.dmg"
+          verify_file tendo-preview-Windows "Tendo-$version-Setup.exe"
+
+  cloud-tests:
+    name: Test isolated Cloud migrations and database policies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+      - name: Start disposable local Supabase database
+        run: npm run cloud:start:local
+      - name: Verify a clean migration and run pgTAP
+        run: npm run cloud:verify:local

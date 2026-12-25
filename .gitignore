@@ -1,0 +1,75 @@
+# Local secrets. Keep the example file committed.
+.env
+.env.*
+!.env.example
+local-secrets/
+
+# Local application data
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+logs/
+
+# JavaScript/Electron build output
+node_modules/
+dist/
+out/
+.vite/
+.tendo-dev/
+.artifacts/
+test-results/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Captured network traffic may contain credentials, tokens, and personal data.
+HAR/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+
+# Local coding-agent hooks contain machine-specific skill paths.
+.claude/
+.codex/
+
+# Generated interface critique output is review evidence, not project documentation.
+.impeccable/critique/
+
+# Local captures, OAuth downloads and signing identities
+*.[hH][aA][rR]
+*.[hH][aA][rR].*
+*.pcap
+*.pcapng
+*.proxyman
+*.p8
+*.pkcs12
+*.keystore
+gemini-api-key.txt
+*client-secret*.json
+*credentials*.json
+client_secret*.json
+*oauth*.json
+*OAuth*.json
+*service-account*.json
+*service_account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.jks
+*.mobileprovision
+*.provisionprofile
+*.keychain*
+*.sqlite3*
+*.bak
+*.backup
+*.dump
+*~
+backups/
+# Local workspace guidance
+/AGENTS.md

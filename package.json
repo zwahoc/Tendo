@@ -1,0 +1,100 @@
+{
+  "name": "tendo",
+  "productName": "Tendo",
+  "version": "0.1.0",
+  "description": "A local-first attendance and academic planning desktop app.",
+  "author": "zwahoc",
+  "license": "MIT",
+  "homepage": "https://github.com/zwahoc/Tendo#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zwahoc/Tendo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zwahoc/Tendo/issues"
+  },
+  "keywords": [
+    "academic-planner",
+    "attendance",
+    "electron",
+    "local-first",
+    "tarumt"
+  ],
+  "main": ".vite/build/main.cjs",
+  "private": true,
+  "engines": {
+    "node": ">=24 <26"
+  },
+  "scripts": {
+    "prestart": "node scripts/check-node-version.mjs",
+    "start": "electron-forge start",
+    "prepackage": "node scripts/check-node-version.mjs",
+    "package": "electron-forge package",
+    "premake": "node scripts/check-node-version.mjs",
+    "make": "electron-forge make",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:input-colors": "node scripts/check-new-feature-input-colors.mjs",
+    "test:chat-ui": "node scripts/check-tendo-chat-ui.mjs",
+    "test:inbox-ui": "node scripts/check-tendo-inbox-ui.mjs",
+    "test:calendar-deletion-ui": "node scripts/check-tendo-calendar-deletion-ui.mjs",
+    "test:schedule-ui": "node scripts/check-tendo-schedule-ui.mjs",
+    "test:semester-ui": "node scripts/check-semester-identifiers-ui.mjs",
+    "test:marks-layout": "node scripts/check-marks-ai-layout.mjs",
+    "verify": "npm run typecheck && npm test",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "docs:check": "node scripts/check-docs.mjs",
+    "docs:capture": "node scripts/capture-docs-screenshots.mjs",
+    "icons:windows": "node scripts/generate-windows-icon.mjs",
+    "cloud:start:local": "npx supabase@2.115.0 start -x gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor",
+    "cloud:reset:local": "npx supabase@2.115.0 db reset --local",
+    "cloud:test:db": "npx supabase@2.115.0 test db --local",
+    "cloud:verify:local": "npm run cloud:reset:local && npm run cloud:test:db",
+    "cloud:lint:hosted": "npx supabase@2.115.0 db lint --linked --schema public --level error --fail-on error",
+    "cloud:check:hosted": "npx supabase@2.115.0 db query --linked --file supabase/checks/hosted_schema_check.sql",
+    "test:watch": "vitest",
+    "test:e2e": "npm run package && npm run smoke:electron",
+    "smoke:electron": "node scripts/smoke-electron.mjs",
+    "smoke:ai": "node scripts/smoke-tendo-ai.mjs",
+    "smoke:cloud": "node scripts/smoke-cloud-configuration.mjs",
+    "smoke:installer:windows": "node scripts/smoke-windows-installer.mjs",
+    "smoke:release:windows": "node scripts/smoke-windows-release.mjs",
+    "release:build": "node scripts/build-release.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.112.3",
+    "dotenv": "17.2.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "8.1.2",
+    "@electron-forge/core": "8.1.2",
+    "@electron-forge/maker-squirrel": "8.1.2",
+    "@electron-forge/maker-zip": "8.1.2",
+    "@electron-forge/plugin-vite": "8.1.2",
+    "@electron-forge/shared-types": "8.1.2",
+    "@electron/asar": "4.3.4",
+    "@playwright/test": "1.62.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.1",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "43.10.1",
+    "esbuild": "0.28.1",
+    "jsdom": "29.0.0",
+    "png-to-ico": "^3.0.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.5",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "node-gyp": {
+      "tar": "8.1.12"
+    }
+  }
+}

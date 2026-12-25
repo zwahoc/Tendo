@@ -1,0 +1,1 @@
+-- Tendo keeps remote seed data empty. Tests create isolated users and records.

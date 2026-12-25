@@ -1,0 +1,140 @@
+name: Prepare draft release
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: 'Configured builds embed a public redistribution value. Choose only with permission.'
+        type: choice
+        required: true
+        default: preview
+        options:
+          - preview
+          - configured
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tendo-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a reviewed version tag from the public repository
+        env:
+          PRIVATE_REPO: ${{ github.event.repository.private }}
+        run: |
+          test "$GITHUB_REPOSITORY" = zwahoc/Tendo
+          test "$PRIVATE_REPO" = false
+          test "$GITHUB_REF_TYPE" = tag
+          version=$(jq -r .version package.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "v$version"
+          git merge-base --is-ancestor HEAD origin/main
+
+  verify:
+    needs: check-tag
+    uses: ./.github/workflows/checks.yml
+
+  draft:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      id: ${{ steps.create.outputs.id }}
+    steps:
+      - name: Create a new draft only
+        id: create
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          if [[ "$PROFILE" = configured ]]; then
+            mode='Includes live connection configuration. Use only with authorized TARUMT accounts.'
+          else
+            mode='Preview build. Choose Preview with demo data. Live TARUMT login is not configured.'
+          fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "Tendo $GITHUB_REF_NAME" \
+            --notes "$mode
+
+          Independent project, unaffiliated with TARUMT. Use at your own risk.
+          Apple Silicon DMG is ad-hoc signed and unnotarized. Windows 11 x64 installer is unsigned.
+          Review installation and checksum instructions in the repository before opening."
+          draft_id=$(gh release view "$GITHUB_REF_NAME" --json databaseId,isDraft --jq 'select(.isDraft) | .databaseId')
+          [[ "$draft_id" =~ ^[0-9]+$ ]]
+          echo "id=$draft_id" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: draft
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, windows-2025]
+    runs-on: ${{ matrix.runner }}
+    environment: ${{ inputs.profile == 'configured' && 'distribution' || 'preview' }}
+    permissions:
+      contents: write
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build and smoke-test the download
+        env:
+          TENDO_RELEASE_PROFILE: ${{ inputs.profile }}
+          TENDO_DISTRIBUTABLE_REQUEST_KEY: ${{ inputs.profile == 'configured' && secrets.TENDO_DISTRIBUTABLE_REQUEST_KEY || '' }}
+          TENDO_TEST_INSTALLER: 'true'
+        run: npm run release:build
+      - name: Attach to this run's draft only
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DRAFT_ID: ${{ needs.draft.outputs.id }}
+        run: |
+          test "$(gh release view "$GITHUB_REF_NAME" --json databaseId,isDraft --jq 'select(.isDraft) | .databaseId')" = "$DRAFT_ID"
+          version=${GITHUB_REF_NAME#v}
+          case "$RUNNER_OS" in
+            macOS) file="Tendo-$version-arm64.dmg" ;;
+            Windows) file="Tendo-$version-Setup.exe" ;;
+            *) exit 1 ;;
+          esac
+          gh release upload "$GITHUB_REF_NAME" "out/release/$file" "out/release/$file.sha256"
+
+  verify-downloads:
+    needs: [draft, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Verify both uploaded downloads and attach combined checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DRAFT_ID: ${{ needs.draft.outputs.id }}
+        run: |
+          test "$(gh release view "$GITHUB_REF_NAME" --json databaseId,isDraft --jq 'select(.isDraft) | .databaseId')" = "$DRAFT_ID"
+          version=${GITHUB_REF_NAME#v}
+          gh release download "$GITHUB_REF_NAME" --pattern "Tendo-$version-*"
+          for file in "Tendo-$version-arm64.dmg" "Tendo-$version-Setup.exe"; do
+            test -s "$file"
+            sha256sum "$file" > actual
+            cmp actual "$file.sha256"
+            cat actual >> SHA256SUMS.txt
+          done
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt
+          echo "Verified both downloads. Review the draft manually before publishing." >> "$GITHUB_STEP_SUMMARY"
