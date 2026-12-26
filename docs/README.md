@@ -7,6 +7,7 @@ connecting services.
 
 ## Getting started
 
+- [Tendo Cloud setup guide](./getting-started/tendo-cloud/README.md) — set up sync or restore your profiles on another computer.
 - [Desktop downloads](./getting-started/releases.md) — installation, checksums, preview builds and draft releases.
 - [Installation](./getting-started/installation.md) — prerequisites, clone, install,
   demo preview, and first live run.

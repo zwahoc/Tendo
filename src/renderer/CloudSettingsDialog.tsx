@@ -144,6 +144,11 @@ export function CloudSettingsDialog({ account, onClose, embedded = false, onProf
     else updateFeedback('database', { kind: 'error', message: result.message });
   }
 
+  async function openCloudGuide() {
+    const result = await window.tendo.openExternalUrl('https://github.com/zwahoc/Tendo/blob/main/docs/getting-started/tendo-cloud/README.md');
+    if (!result.ok) updateFeedback('project', { kind: 'error', message: result.message });
+  }
+
   async function openSqlEditor() {
     const result = await window.tendo.openCloudSqlEditor();
     if (!result.ok) updateFeedback('database', { kind: 'error', message: result.message });
@@ -280,6 +285,10 @@ export function CloudSettingsDialog({ account, onClose, embedded = false, onProf
 
   const cloudContent = <>
       {embedded ? <header className="settings-section-heading"><span className="eyebrow">Cloud settings</span><h3>Tendo Cloud</h3><p>Manage the private Supabase project, Cloud account, synchronization, and destructive data controls.</p></header> : <><span className="eyebrow">Optional device sync</span><h2 id="cloud-settings-title">Tendo Cloud</h2><p id="cloud-settings-description" className="form-intro">Connect your own Supabase project. Tendo continues working locally whenever Cloud is disconnected.</p></>}
+
+      <button className="secondary-button compact cloud-guide-link" type="button" onClick={() => void openCloudGuide()}>
+        Open Tendo Cloud guide ↗
+      </button>
 
       {!status && <ActionFeedback activity={activity} feedback={feedback.project} />}
 

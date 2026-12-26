@@ -702,6 +702,7 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .guided-form-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; margin-top: 20px; padding-top: 14px; border-top: 1px dashed var(--line); }
 .guided-form-footer small { color: var(--ink-soft); font-size: 12px; font-weight: 700; line-height: 1.35; }
 .guided-form-footer .primary-button { min-width: 165px; }
+.cloud-guide-link { margin-bottom: 14px; }
 .cloud-settings-dialog { width: min(720px, calc(100vw - 56px)); }
 .cloud-inline-form { min-width: 0; }
 .cloud-row, .cloud-state-card, .cloud-account-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
