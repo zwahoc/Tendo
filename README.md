@@ -10,20 +10,26 @@
   </p>
 </div>
 
+## Download Tendo v0.1.0
+
+- [**Download for Mac**](https://github.com/zwahoc/Tendo/releases/download/v0.1.0/Tendo-0.1.0-arm64.dmg) · Apple Silicon (.dmg)
+- [**Download for Windows**](https://github.com/zwahoc/Tendo/releases/download/v0.1.0/Tendo-0.1.0-Setup.exe) · Windows 11 x64 (.exe)
+
+The Mac app is ad-hoc signed and unnotarized. The Windows installer is unsigned.
+[Installation and verification guide](docs/getting-started/releases.md) · [Release notes and checksums](https://github.com/zwahoc/Tendo/releases/tag/v0.1.0)
+
+## Try the demo
+
+After installing Tendo, choose **Preview with demo data** on the welcome screen.
+Explore Courses, Planner and Marks with sample records. No account or developer tools required.
+
 > [!IMPORTANT]
 > Tendo is an independent, unofficial project. TARUMT does not endorse it.
 > Use it at your own risk and only with accounts you own or have explicit
 > permission to use. University services can change or become unavailable.
 > Verify attendance, exams and results through official TARUMT channels.
 
-## Desktop downloads
-
-See the [installation and verification guide](docs/getting-started/releases.md)
-for Apple Silicon DMGs and Windows 11 x64 installers. The Mac build uses
-ad-hoc signing without notarization. The Windows installer is unsigned.
-Check release notes for availability and live connection support.
-
-## Try the demo
+## Build from source
 
 On an Apple Silicon Mac or Windows 11 x64, install Git and Node.js 24, then run
 
@@ -33,10 +39,6 @@ cd Tendo
 npm ci
 npm start
 ```
-
-Choose **Preview with demo data** on the welcome screen. Explore Courses,
-Planner and Marks with synthetic records. You can try the demo without an
-account, signing key, Cloud server or AI provider.
 
 For live access, read [Configuration](docs/getting-started/configuration.md).
 An authorized TARUMT account and local request-signing configuration are
