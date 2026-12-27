@@ -1,14 +1,19 @@
 <div align="center">
   <img src="assets/tendo-app-icon.png" width="128" alt="Tendo application icon">
   <h1>Tendo</h1>
-  <p><strong>Attendance, academic deadlines, and grade planning in one local-first desktop app.</strong></p>
-  <p>Built for macOS and Windows with Electron, React, TypeScript, and SQLite.</p>
+  <p><strong>Attendance, academic deadlines, and grade planning for TARUMT students in one local-first desktop app.</strong></p>
   <p>
+    <img src="https://img.shields.io/badge/Electron-43.10.1-47848f" alt="Electron 43.10.1">
+    <img src="https://img.shields.io/badge/React-19.2.8-087ea4" alt="React 19.2.8">
+    <img src="https://img.shields.io/badge/TypeScript-7.0.2-3178c6" alt="TypeScript 7.0.2">
+    <img src="https://img.shields.io/badge/SQLite-local-005a8b" alt="SQLite local">
     <a href="https://github.com/zwahoc/Tendo/actions/workflows/ci.yml"><img src="https://github.com/zwahoc/Tendo/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f4034" alt="MIT License"></a>
     <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-ff805d" alt="Supported platforms: macOS and Windows">
   </p>
 </div>
+
+![Tendo Courses showing the attendance ticket, latest class and course punchcards with demo data](docs/assets/tendo-courses.png)
 
 ## Download Tendo v0.1.0
 
@@ -28,6 +33,20 @@ Explore Courses, Planner and Marks with sample records. No account or developer 
 > Use it at your own risk and only with accounts you own or have explicit
 > permission to use. University services can change or become unavailable.
 > Verify attendance, exams and results through official TARUMT channels.
+
+**[Jeremy Chin](https://github.com/zwahoc)** built Tendo’s desktop app, including the attendance punchcards, deadline reminders, grade planner and optional Cloud sync.
+
+## How much do I need on the final to get an A?
+
+Open **Marks** in the demo and find **Internet of Things**. The target is **80%**.
+Coursework has already earned you **49 points** toward your overall mark, so you need
+**31 more**. The final is worth 40 points. That means you need **77.5%** on the exam.
+
+Try **80%** on the **What-if final mark** slider. The final adds 32 points, bringing
+your total to **81%**, an A. Move the slider again to compare outcomes. Your saved
+estimate and official results stay the same.
+
+[How Tendo calculates grades and checks assessment thresholds](docs/user-guide/marks.md#grade-and-threshold-calculations)
 
 ## Build from source
 
@@ -53,8 +72,6 @@ track coursework, receive deadline reminders, and estimate the marks required fo
 a target grade. SQLite keeps the application usable offline. Optional Tendo Cloud
 synchronizes the academic workspace through a user-selected Private Tendo Server,
 while TARUMT passwords and attachment files remain on their original devices.
-
-![Tendo Courses workspace](docs/assets/tendo-courses.png)
 
 ## Features
 
@@ -106,6 +123,17 @@ while TARUMT passwords and attachment files remain on their original devices.
 See [Security](SECURITY.md) for reporting and handling sensitive material.
 A local build can embed private configuration. Review the
 [building guide](docs/getting-started/building-and-signing.md) before sharing it.
+
+## What we verified for v0.1.0
+
+| Check | Result |
+|---|---|
+| Apple Silicon Mac | Verified the disk image and app signature, then launched the app copied from the disk image. |
+| Windows x64 installer | [Automated installation and removal checks](https://github.com/zwahoc/Tendo/actions/runs/51988974154) passed on Windows Server 2025. |
+| Sign-in on Mac | Tested local-only access and Tendo Cloud sign-in, including signing back in after a device reset. |
+| Automated checks | [Tests, type checks, documentation checks and isolated Cloud database checks](https://github.com/zwahoc/Tendo/actions/runs/51988825636) passed. |
+
+A first-time install on a separate Windows 11 PC remains unverified. The Mac download requires Apple Silicon.
 
 ## Documentation
 
